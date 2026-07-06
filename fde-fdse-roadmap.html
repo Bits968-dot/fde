@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Route Plan — FDE / FDSE Deployment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #0e2c4f;
+    --panel: #123863;
+    --panel-2: #16406e;
+    --grid: #2c5480;
+    --ink: #eef3f9;
+    --ink-dim: #93aec8;
+    --mark: #e8983f;
+    --mark-soft: rgba(232,152,63,0.16);
+    --done: #6fbf8b;
+    --done-soft: rgba(111,191,139,0.16);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.55;
+    padding: 28px 16px 70px;
+  }
+  h1, h2, .mono { font-family: 'IBM Plex Mono', monospace; }
+  #app { max-width: 780px; margin: 0 auto; }
+  a { color: inherit; }
+
+  header { margin-bottom: 22px; }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--mark);
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600;
+  }
+  h1 { font-size: 26px; margin: 8px 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-dim); font-size: 14px; max-width: 56ch; }
+
+  /* ---- Route strip (hero / progress) ---- */
+  .route-card {
+    background: var(--panel);
+    border: 1px solid var(--grid);
+    border-radius: 4px;
+    padding: 22px 22px 18px;
+    margin: 22px 0 30px;
+  }
+  .route-readout {
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; flex-wrap: wrap; gap: 6px;
+  }
+  .route-pct { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; color: var(--ink); }
+  .route-pct span { color: var(--mark); }
+  .route-count { font-size: 12.5px; color: var(--ink-dim); font-family: 'IBM Plex Mono', monospace; }
+
+  .route-track { position: relative; height: 54px; margin: 0 4px; }
+  .route-line {
+    position: absolute; top: 21px; left: 0; right: 0; height: 0;
+    border-top: 2px dashed var(--grid);
+  }
+  .route-node {
+    position: absolute; top: 15px; width: 12px; height: 12px;
+    background: var(--panel); border: 2px solid var(--grid); border-radius: 2px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .route-node.reached { border-color: var(--done); background: var(--done-soft); }
+  .route-node-label {
+    position: absolute; top: 34px; transform: translateX(-50%);
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-dim); letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .route-marker {
+    position: absolute; top: 4px; width: 0; height: 0;
+    transform: translateX(-50%);
+    transition: left .5s cubic-bezier(.4,0,.2,1);
+    filter: drop-shadow(0 0 6px rgba(232,152,63,0.6));
+  }
+  .route-marker::after {
+    content: ''; position: absolute; left: -7px; top: 0;
+    width: 14px; height: 14px; background: var(--mark);
+    clip-path: polygon(50% 0%, 100% 40%, 82% 100%, 18% 100%, 0% 40%);
+  }
+
+  /* ---- Phase cards ---- */
+  .phase {
+    background: var(--panel);
+    border: 1px solid var(--grid);
+    border-radius: 4px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .phase-head {
+    display: flex; align-items: center; gap: 14px; padding: 15px 18px;
+    cursor: pointer; user-select: none;
+  }
+  .phase-head:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
+  .wp-code {
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; color: var(--mark);
+    background: var(--mark-soft); padding: 5px 8px; border-radius: 3px; flex-shrink: 0; letter-spacing: .03em;
+  }
+  .phase-title-wrap { flex: 1; min-width: 0; }
+  .phase-title { font-weight: 600; font-size: 15px; }
+  .phase-meta { font-family: 'IBM Plex Mono', monospace; color: var(--ink-dim); font-size: 11.5px; margin-top: 2px; letter-spacing: .02em; }
+  .phase-progress { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-dim); flex-shrink: 0; }
+  .chev { color: var(--ink-dim); transition: transform .2s ease; flex-shrink: 0; }
+  .phase.open .chev { transform: rotate(180deg); }
+  .phase-body { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+  .phase.open .phase-body { max-height: 3000px; }
+  .phase-goal {
+    padding: 0 18px 14px; color: var(--ink-dim); font-size: 13.5px;
+    border-bottom: 1px solid var(--grid); margin: 0 0 2px;
+  }
+  .item { padding: 13px 18px; border-top: 1px solid var(--grid); }
+  .item:first-of-type { border-top: none; }
+  .item-row { display: flex; gap: 12px; align-items: flex-start; }
+  .checkbox {
+    width: 19px; height: 19px; flex-shrink: 0; margin-top: 2px; cursor: pointer;
+    border: 1.5px solid var(--grid); border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .checkbox:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  .checkbox.checked { background: var(--done); border-color: var(--done); }
+  .checkbox svg { width: 12px; height: 12px; opacity: 0; }
+  .checkbox.checked svg { opacity: 1; }
+  .item-label { font-size: 14px; cursor: pointer; }
+  .item.done .item-label { color: var(--ink-dim); text-decoration: line-through; text-decoration-color: var(--grid); }
+  .courses { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0 0 31px; }
+  .course-link {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px; color: var(--mark); background: var(--mark-soft);
+    padding: 5px 9px; border-radius: 3px; text-decoration: none; border: 1px solid transparent;
+  }
+  .course-link:hover, .course-link:focus-visible { border-color: var(--mark); outline: none; }
+
+  footer { text-align: center; margin-top: 26px; }
+  .reset-btn {
+    background: none; border: 1px solid var(--grid); color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 8px 16px; border-radius: 3px; cursor: pointer;
+  }
+  .reset-btn:hover, .reset-btn:focus-visible { color: var(--ink); border-color: var(--ink-dim); outline: none; }
+
+  @media (max-width: 480px) {
+    body { padding: 20px 12px 60px; }
+    h1 { font-size: 21px; }
+    .route-node-label { font-size: 9px; }
+    .phase-title { font-size: 14px; }
+    .courses { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="eyebrow">Route Plan · 12–18 Months</div>
+    <h1>Fresher → Forward Deployed</h1>
+    <p class="sub">TCS Digital to FDE/FDSE-ready. Six waypoints, real courses at each one. Mark items done as you go — it's saved automatically.</p>
+  </header>
+
+  <div class="route-card">
+    <div class="route-readout">
+      <div class="route-pct" id="routePct">0<span>%</span> surveyed</div>
+      <div class="route-count" id="routeCount">0 / 0 marked</div>
+    </div>
+    <div class="route-track" id="routeTrack"></div>
+  </div>
+
+  <main id="phases"></main>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Reset all progress</button>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: 'wp1', code: 'WP01', when: 'Weeks 1–10',
+    title: 'Ground Truth: CS Foundations, Java & Git',
+    goal: "Get fluent in programming fundamentals and start DSA — using the Java you're already building for ILP, so nothing is wasted.",
+    items: [
+      { id: 'p1-oop', label: 'Solid OOP in Java — classes, inheritance, interfaces, exceptions', courses: [
+        { n: 'Java Programming Masterclass — Udemy', u: 'https://www.udemy.com/course/java-the-complete-java-developer-course/' },
+        { n: 'Object Oriented Programming in Java — Coursera (Duke)', u: 'https://www.coursera.org/learn/object-oriented-java' }
+      ]},
+      { id: 'p1-git', label: 'Git & GitHub fundamentals', courses: [
+        { n: 'GitHub Skills (interactive, free)', u: 'https://skills.github.com/' },
+        { n: 'freeCodeCamp — YouTube', u: 'https://www.youtube.com/@freecodecamp' }
+      ]},
+      { id: 'p1-dsa', label: 'DSA Part 1 — arrays, strings, hashing, two pointers (in Java)', courses: [
+        { n: "Striver's A2Z DSA Course — takeUforward", u: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+        { n: 'NeetCode Roadmap', u: 'https://neetcode.io/roadmap' }
+      ]},
+      { id: 'p1-sql', label: 'SQL fundamentals — joins, aggregation, subqueries', courses: [
+        { n: 'Mode SQL Tutorial (free)', u: 'https://mode.com/sql-tutorial/' }
+      ]}
+    ]
+  },
+  {
+    id: 'wp2', code: 'WP02', when: 'Months 3–6',
+    title: 'First Deploy: Python & Your Own Backend',
+    goal: 'Add Python — the single most-used language in FDE-style work — and turn one of your own frontends into a real, deployed full-stack app.',
+    items: [
+      { id: 'p2-py', label: 'Python fundamentals → intermediate', courses: [
+        { n: "CS50's Intro to Programming with Python — Harvard (free)", u: 'https://cs50.harvard.edu/python/' },
+        { n: 'Python for Everybody — Coursera (Univ. of Michigan)', u: 'https://www.coursera.org/specializations/python' }
+      ]},
+      { id: 'p2-api', label: 'Build REST APIs with FastAPI', courses: [
+        { n: 'FastAPI — Official Tutorial', u: 'https://fastapi.tiangolo.com/tutorial/' }
+      ]},
+      { id: 'p2-db', label: 'Databases — schema design, Postgres, intro NoSQL', courses: [
+        { n: 'PostgreSQL — Official Tutorial', u: 'https://www.postgresql.org/docs/current/tutorial.html' },
+        { n: 'MongoDB Basics — MongoDB University (free)', u: 'https://learn.mongodb.com/' }
+      ]},
+      { id: 'p2-dsa2', label: 'DSA Part 2 — recursion, trees, graphs', courses: [
+        { n: 'NeetCode Practice', u: 'https://neetcode.io/practice' },
+        { n: "Striver's A2Z (continued)", u: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' }
+      ]},
+      { id: 'p2-ship', label: 'Rebuild your Wildlife Rehab volunteer scheduler with a real FastAPI + Postgres backend', courses: [] }
+    ]
+  },
+  {
+    id: 'wp3', code: 'WP03', when: 'Months 6–9',
+    title: 'Full Stack & Cloud',
+    goal: 'Turn your vanilla-JS strength into modern full-stack skills, and learn to ship on the cloud.',
+    items: [
+      { id: 'p3-ts', label: 'TypeScript fundamentals', courses: [
+        { n: 'TypeScript Handbook (official docs)', u: 'https://www.typescriptlang.org/docs/handbook/intro.html' }
+      ]},
+      { id: 'p3-react', label: 'React, on top of the vanilla JS you already know', courses: [
+        { n: 'The Odin Project — Full Stack JavaScript (free)', u: 'https://www.theodinproject.com/paths/full-stack-javascript' }
+      ]},
+      { id: 'p3-cloud', label: 'Cloud fundamentals (AWS)', courses: [
+        { n: 'AWS Cloud Practitioner Essentials (free)', u: 'https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7' }
+      ]},
+      { id: 'p3-docker', label: 'Docker basics', courses: [
+        { n: 'Docker — Get Started (official docs)', u: 'https://docs.docker.com/get-started/' }
+      ]},
+      { id: 'p3-dsa3', label: 'DSA Part 3 — dynamic programming, greedy, timed contests', courses: [
+        { n: 'NeetCode Practice', u: 'https://neetcode.io/practice' },
+        { n: 'LeetCode Contests', u: 'https://leetcode.com/contest/' }
+      ]}
+    ]
+  },
+  {
+    id: 'wp4', code: 'WP04', when: 'Months 9–12',
+    title: 'Systems Thinking: Design & Data Engineering',
+    goal: 'This is the waypoint that actually makes you FDE-shaped: thinking in systems and messy real-world data, not just clean code.',
+    items: [
+      { id: 'p4-sd', label: 'System design fundamentals', courses: [
+        { n: 'Gaurav Sen — System Design playlist (free)', u: 'https://www.youtube.com/channel/UCRPMAqdtSgd0Ipeef7iFsKw' },
+        { n: 'Grokking the System Design Interview — DesignGurus', u: 'https://www.designgurus.io/course/grokking-the-system-design-interview' },
+        { n: 'ByteByteGo — YouTube (free)', u: 'https://www.youtube.com/@ByteByteGo' }
+      ]},
+      { id: 'p4-data', label: 'Data pipelines / ETL basics', courses: [
+        { n: 'Data Engineering Zoomcamp — DataTalksClub (free)', u: 'https://github.com/DataTalksClub/data-engineering-zoomcamp' }
+      ]},
+      { id: 'p4-flagship', label: 'Build your flagship project: messy multi-source data → a working ontology + scheduling/reporting tool (level up the Wildlife Rehab system into this)', courses: [] },
+      { id: 'p4-mock', label: 'Start mock interviews', courses: [
+        { n: 'Pramp (free peer mock interviews)', u: 'https://www.pramp.com/' },
+        { n: 'interviewing.io', u: 'https://interviewing.io/' }
+      ]}
+    ]
+  },
+  {
+    id: 'wp5', code: 'WP05', when: 'Months 12–15',
+    title: 'Field Ready: Portfolio & Applications',
+    goal: 'Package everything and start applying — broadly, not just to one logo.',
+    items: [
+      { id: 'p5-resume', label: 'Resume + GitHub polish', courses: [
+        { n: 'Tech Interview Handbook — Resume Guide', u: 'https://www.techinterviewhandbook.org/resume/' }
+      ]},
+      { id: 'p5-behavioral', label: 'Behavioral interview prep — this is where your debate background pays off', courses: [
+        { n: 'Tech Interview Handbook — Behavioral Guide', u: 'https://www.techinterviewhandbook.org/behavioral-interview/' }
+      ]},
+      { id: 'p5-target', label: 'Build your target list: Palantir & Salesforce FDE, Anduril, AI-native startups, plus product-company SDE roles as your near-term bridge', courses: [] },
+      { id: 'p5-network', label: 'Networking + referrals', courses: [
+        { n: 'Tech Interview Handbook (home)', u: 'https://www.techinterviewhandbook.org/' }
+      ]}
+    ]
+  },
+  {
+    id: 'wp6', code: 'WP06', when: 'Months 15–18',
+    title: 'Sustained Advance: Interview Cycles',
+    goal: 'Stay in motion. This is a marathon waypoint, not a sprint — most real offers land here.',
+    items: [
+      { id: 'p6-sharpen', label: 'Weekly DSA + system design maintenance (do not let it lapse)', courses: [] },
+      { id: 'p6-apply', label: 'Consistent weekly applications — track every one', courses: [] },
+      { id: 'p6-internal', label: "Explore TCS's own AI/GenAI deployment practice as a parallel internal option", courses: [] },
+      { id: 'p6-review', label: 'Quarterly review — cut what is not working, double down on what is', courses: [] }
+    ]
+  }
+];
+
+const STORAGE_KEY = 'fde-roadmap-checked-v1';
+let checked = {};
+
+function totalItems() { return DATA.reduce((a, p) => a + p.items.length, 0); }
+function doneItems() { return Object.values(checked).filter(Boolean).length; }
+
+async function loadState() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if (res && res.value) checked = JSON.parse(res.value);
+  } catch (e) {
+    checked = {};
+  }
+  render();
+}
+
+async function saveState() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(checked), false);
+  } catch (e) {
+    console.error('Could not save progress:', e);
+  }
+}
+
+function renderRoute(pct) {
+  const track = document.getElementById('routeTrack');
+  const n = DATA.length;
+  let nodes = '<div class="route-line"></div>';
+  DATA.forEach((phase, i) => {
+    const leftPct = (i / (n - 1)) * 100;
+    const reached = pct >= leftPct;
+    nodes += `<div class="route-node ${reached ? 'reached' : ''}" style="left:${leftPct}%"></div>`;
+    nodes += `<div class="route-node-label" style="left:${leftPct}%">${phase.code}</div>`;
+  });
+  nodes += `<div class="route-marker" style="left:${pct}%"></div>`;
+  track.innerHTML = nodes;
+}
+
+function render() {
+  const phasesEl = document.getElementById('phases');
+  const openState = {};
+  document.querySelectorAll('.phase').forEach(el => { openState[el.dataset.id] = el.classList.contains('open'); });
+
+  phasesEl.innerHTML = '';
+  DATA.forEach((phase, pi) => {
+    const doneCount = phase.items.filter(it => checked[it.id]).length;
+    const isOpen = openState[phase.id] !== undefined ? openState[phase.id] : pi === 0;
+    const div = document.createElement('div');
+    div.className = 'phase' + (isOpen ? ' open' : '');
+    div.dataset.id = phase.id;
+    div.innerHTML = `
+      <div class="phase-head" data-toggle="${phase.id}" tabindex="0" role="button" aria-expanded="${isOpen}">
+        <div class="wp-code">${phase.code}</div>
+        <div class="phase-title-wrap">
+          <div class="phase-title">${phase.title}</div>
+          <div class="phase-meta">${phase.when}</div>
+        </div>
+        <div class="phase-progress">${doneCount}/${phase.items.length}</div>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="phase-body">
+        <div class="phase-goal">${phase.goal}</div>
+        ${phase.items.map(it => `
+          <div class="item ${checked[it.id] ? 'done' : ''}">
+            <div class="item-row">
+              <div class="checkbox ${checked[it.id] ? 'checked' : ''}" data-item="${it.id}" role="checkbox" aria-checked="${!!checked[it.id]}" tabindex="0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="item-label" data-item="${it.id}">${it.label}</div>
+            </div>
+            ${it.courses.length ? `<div class="courses">${it.courses.map(c => `<a class="course-link" href="${c.u}" target="_blank" rel="noopener">${c.n}</a>`).join('')}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+    phasesEl.appendChild(div);
+  });
+
+  const t = totalItems(), d = doneItems();
+  const pct = t ? Math.round((d / t) * 100) : 0;
+  document.getElementById('routePct').innerHTML = pct + '<span>%</span> surveyed';
+  document.getElementById('routeCount').textContent = d + ' / ' + t + ' marked';
+  renderRoute(pct);
+
+  document.querySelectorAll('[data-toggle]').forEach(el => {
+    el.addEventListener('click', () => togglePhase(el));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePhase(el); } });
+  });
+  document.querySelectorAll('[data-item]').forEach(el => {
+    el.addEventListener('click', () => toggleItem(el));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleItem(el); } });
+  });
+}
+
+function togglePhase(el) {
+  el.closest('.phase').classList.toggle('open');
+  const isOpen = el.closest('.phase').classList.contains('open');
+  el.setAttribute('aria-expanded', isOpen);
+}
+
+function toggleItem(el) {
+  const id = el.getAttribute('data-item');
+  checked[id] = !checked[id];
+  saveState();
+  render();
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    checked = {};
+    saveState();
+    render();
+  }
+});
+
+loadState();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FDSE Roadmap</title>
+  <meta name="description"
+    content="A comprehensive 18-month learning roadmap to transition from TCS Digital Systems Engineer to a Forward Deployed Software Engineer (FDSE) at companies like Palantir." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="ambient-orb"></div>
+    <div class="ambient-orb"></div>
+    <div class="ambient-orb"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-icon">🚀</div>
+        FDSE Roadmap
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#roadmap" class="active">Roadmap</a></li>
+        <li><a href="#target-roles">Target Roles</a></li>
+        <li><a href="#schedule">Schedule</a></li>
+        <li><a href="progress.html">Progress</a></li>
+      </ul>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
+    </div>
+    <div class="nav-progress-bar" id="navProgressBar" style="width: 0%"></div>
+  </nav>
+
+
+
+  <!-- Roadmap Section -->
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">📚 Learning Roadmap</span>
+        <h2 class="section-title">Your 18-Month Curriculum</h2>
+        <p class="section-desc">
+          Each phase builds on the last. Don't skip ahead.
+          Every course listed here is a real, vetted resource.
+        </p>
+      </div>
+
+      <div class="phase-tabs" id="phaseTabs">
+        <button class="phase-tab active" data-phase="1">Phase 1</button>
+        <button class="phase-tab" data-phase="2">Phase 2</button>
+        <button class="phase-tab" data-phase="3">Phase 3</button>
+        <button class="phase-tab" data-phase="4">Phase 4</button>
+        <button class="phase-tab" data-phase="5">Phase 5</button>
+      </div>
+
+      <div id="phaseContents">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Target Roles Section -->
+  <section class="section" id="target-roles">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">🎯 Career Ladder</span>
+        <h2 class="section-title">Roles to Target (In Order)</h2>
+        <p class="section-desc">
+          You won't jump from TCS directly to Palantir.
+          Here's the realistic stepping-stone path.
+        </p>
+      </div>
+      <div class="roles-timeline" id="rolesTimeline">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Schedule Section -->
+  <section class="section" id="schedule">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">📅 Weekly Rhythm</span>
+        <h2 class="section-title">Your Weekly Study Plan</h2>
+        <p class="section-desc">
+          You're working full-time at TCS. This schedule is designed for 3–4 hours on weekdays
+          and 5–6 hours on weekends. Consistency beats intensity.
+        </p>
+      </div>
+      <div class="schedule-grid" id="scheduleGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="motivational">
+      "The best time to start was yesterday. The second best time is now."
+    </p>
+    <p>Built for your journey from TCS Digital → FDSE. Last updated July 2026.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

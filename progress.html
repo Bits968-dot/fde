@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress Tracker — FDSE Roadmap</title>
+  <meta name="description"
+    content="Track your 18-month FDSE journey progress. Comprehensive checklist covering all phases, courses, tasks, and daily study plans." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="progress.css" />
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">🚀</div>
+        FDSE Roadmap
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Roadmap</a></li>
+        <li><a href="index.html#target-roles">Target Roles</a></li>
+        <li><a href="index.html#schedule">Schedule</a></li>
+        <li><a href="progress.html" class="active">Progress</a></li>
+      </ul>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
+    </div>
+    <div class="nav-progress-bar" id="navProgressBar" style="width: 0%"></div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="progress-hero">
+    <div class="container">
+      <span class="section-label">✅ 18-Month Master Checklist</span>
+      <h1 class="progress-page-title">Your Progress Dashboard</h1>
+      <p class="progress-page-desc">
+        Everything in one place — phase milestones, courses, daily habits, and weekly plans.
+        Check items off as you go. Progress is saved in your browser.
+      </p>
+
+      <!-- Overall Stats Bar -->
+      <div class="overall-stats" id="overallStats">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase Overview Cards -->
+  <section class="section" id="phase-overview">
+    <div class="container">
+      <div class="progress-overview" id="progressOverview">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Daily Habits Checklist -->
+  <section class="section" id="daily-habits">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">⚡ Daily Non-Negotiables</span>
+        <h2 class="section-title">Daily Habits Tracker</h2>
+        <p class="section-desc">
+          These are your daily minimum commitments. Reset every day.
+          Build the muscle memory first, then increase intensity.
+        </p>
+      </div>
+      <div class="daily-habits-grid" id="dailyHabitsGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Study Plan -->
+  <section class="section" id="weekly-plan">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">📅 Weekly Rhythm</span>
+        <h2 class="section-title">Weekly Study Plan</h2>
+        <p class="section-desc">
+          You're working full-time at TCS. This schedule is designed for 3–4 hours on weekdays
+          and 5–6 hours on weekends. Consistency beats intensity.
+        </p>
+      </div>
+      <div class="schedule-grid" id="scheduleGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase Milestone Checklists -->
+  <section class="section" id="milestones">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">🏁 Phase Milestones</span>
+        <h2 class="section-title">Milestone Checklist</h2>
+        <p class="section-desc">
+          Check off items as you complete them. Your progress is saved locally in your browser.
+        </p>
+      </div>
+      <div class="checklist-container" id="checklistContainer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Course Completion Tracker -->
+  <section class="section" id="courses-tracker">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">📚 Course Tracker</span>
+        <h2 class="section-title">All Courses Checklist</h2>
+        <p class="section-desc">
+          Every course from every phase, organized for tracking.
+          Mark them complete as you finish each one.
+        </p>
+      </div>
+      <div class="checklist-container" id="courseChecklistContainer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Monthly Targets -->
+  <section class="section" id="monthly-targets">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">📆 Month-by-Month</span>
+        <h2 class="section-title">Monthly Targets</h2>
+        <p class="section-desc">
+          Granular month-by-month targets so you always know exactly what to focus on.
+        </p>
+      </div>
+      <div class="monthly-timeline" id="monthlyTimeline">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p class="motivational">
+      "The best time to start was yesterday. The second best time is now."
+    </p>
+    <p>Built for your journey from TCS Digital → FDSE. Last updated July 2026.</p>
+  </footer>
+
+  <script src="progress-app.js"></script>
+</body>
+
+</html>
